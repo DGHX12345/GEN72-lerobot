@@ -466,9 +466,14 @@ class SerialMotorsBus(MotorsBusBase):
 
         found_models = {}
         for id_ in self.ids:
-            model_nb = self.ping(id_)
-            if model_nb is not None:
-                found_models[id_] = model_nb
+            # Use raw ping to check motor existence, ignoring Alert bit (0x80)
+            # Alert bit indicates hardware warning but motor is still present
+            model_number, comm, error = self.packet_handler.ping(self.port_handler, id_)
+            if self._is_comm_success(comm):
+                # Ignore Alert bit (0x80) - only check lower 7 bits for protocol errors
+                protocol_error = error & 0x7F
+                if protocol_error == 0:
+                    found_models[id_] = model_number
 
         missing_ids = [id_ for id_ in self.ids if id_ not in found_models]
         wrong_models = {

@@ -160,6 +160,7 @@ from lerobot.robots import (  # noqa: F401
     bi_rebot_b601_follower,
     bi_so_follower,
     earthrover_mini_plus,
+    gen72_follower,
     hope_jr,
     koch_follower,
     omx_follower,
@@ -176,6 +177,7 @@ from lerobot.teleoperators import (  # noqa: F401
     bi_openarm_leader,
     bi_rebot_102_leader,
     bi_so_leader,
+    gen72_leader,
     homunculus,
     koch_leader,
     omx_leader,
@@ -232,6 +234,12 @@ def rollout(cfg: RolloutConfig):
 
 def main():
     """CLI entry point for ``lerobot-rollout``."""
+    # Workaround: cuDNN 9.19 segfaults on RTX 5080 (Blackwell) during conv2d ops.
+    # Disable cuDNN to use native CUDA kernels instead.
+    import torch.backends.cudnn
+
+    torch.backends.cudnn.enabled = False
+
     register_third_party_plugins()
     rollout()
 

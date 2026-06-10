@@ -107,6 +107,10 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> "Teleoperator":
         from .bi_rebot_102_leader import BiRebotArm102Leader
 
         return BiRebotArm102Leader(config)
+    elif config.type == "gen72_leader":
+        from .gen72_leader import Gen72Leader
+
+        return Gen72Leader(config)
     else:
         try:
             return cast("Teleoperator", make_device_from_device_class(config))
